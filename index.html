@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Marketing CEO — Command Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#0b0907; --bg2:#130d08; --panel:#17100a;
+    --edge:#FF7A18; --edge-dim:rgba(255,122,24,.30); --edge-faint:rgba(255,122,24,.12);
+    --amber:#FFB020; --hot:#FF3B2F; --cool:#2fd9d0;
+    --text:#F4E9DD; --muted:#9c8a78; --dim:#5a4b3c;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1200px 600px at 50% -10%, rgba(255,122,24,.10), transparent 60%),
+      radial-gradient(700px 500px at 100% 100%, rgba(255,59,47,.07), transparent 55%),
+      repeating-linear-gradient(115deg, rgba(255,122,24,.02) 0 2px, transparent 2px 26px),
+      var(--bg);
+    color:var(--text); font-family:"Chakra Petch",system-ui,sans-serif; min-height:100vh; padding:20px;
+  }
+  .wrap{max-width:1180px;margin:0 auto}
+  .orb{font-family:"Orbitron",sans-serif}
+  .lbl{font-size:.66rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+
+  /* angular panel */
+  .hud{position:relative;background:linear-gradient(160deg,rgba(255,122,24,.05),rgba(0,0,0,.25)),var(--panel);
+    border:1px solid var(--edge-dim);
+    clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px);
+    padding:18px}
+  .hud::before{content:"";position:absolute;top:0;left:18px;width:46px;height:2px;background:var(--edge);box-shadow:0 0 10px var(--edge)}
+  .hud::after{content:"";position:absolute;bottom:0;right:18px;width:46px;height:2px;background:var(--edge);box-shadow:0 0 10px var(--edge)}
+
+  /* top bar */
+  .top{display:flex;align-items:center;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+  .emblem{width:44px;height:44px;position:relative;display:grid;place-items:center;
+    background:linear-gradient(150deg,#FF8C1A,#FF3B2F);
+    clip-path:polygon(50% 0,100% 28%,82% 100%,18% 100%,0 28%);
+    box-shadow:0 0 22px rgba(255,122,24,.6)}
+  .emblem span{font-family:"Orbitron";font-weight:900;font-size:1.2rem;color:#1a0d04}
+  .title h1{font-family:"Orbitron";font-weight:700;font-size:1.1rem;letter-spacing:.04em}
+  .title .lbl{margin-top:2px}
+  .mode{margin-left:auto;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .modepill{display:flex;align-items:center;gap:9px;border:1px solid var(--edge-dim);padding:8px 15px;
+    clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);background:rgba(255,122,24,.06)}
+  .modepill b{font-family:"Orbitron";font-size:.78rem;letter-spacing:.08em}
+  .live{width:8px;height:8px;border-radius:50%;background:var(--edge);box-shadow:0 0 0 4px rgba(255,122,24,.18);animation:bl 1.6s infinite}
+  @keyframes bl{50%{opacity:.4}}
+
+  .runbtn{cursor:pointer;border:none;font-family:"Orbitron";font-weight:700;font-size:.8rem;letter-spacing:.1em;
+    color:#1a0d04;background:linear-gradient(150deg,#FFB020,#FF7A18);padding:12px 22px;
+    clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
+    box-shadow:0 0 20px rgba(255,122,24,.45);transition:transform .12s,box-shadow .12s}
+  .runbtn:hover{transform:translateY(-1px);box-shadow:0 0 28px rgba(255,122,24,.7)}
+  :focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+
+  /* top grid: gauge | relay | dials */
+  .deck{display:grid;grid-template-columns:1.05fr 1.5fr 1fr;gap:16px;margin-bottom:16px}
+  .panel-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .panel-h .lbl{display:flex;align-items:center;gap:8px}
+  .tick{width:14px;height:2px;background:var(--edge);box-shadow:0 0 8px var(--edge)}
+
+  /* big gauge */
+  .gaugewrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;flex:1}
+  .gauge{position:relative;width:200px;height:200px}
+  .gauge svg{transform:rotate(-90deg)}
+  .gauge .ctr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .gauge .num{font-family:"Orbitron";font-weight:900;font-size:2.6rem;line-height:1;
+    background:linear-gradient(180deg,#FFD27A,#FF7A18);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .gauge .cap{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+  .gstate{font-family:"Orbitron";font-size:.72rem;letter-spacing:.1em;color:var(--amber);text-align:center;margin-top:4px}
+
+  /* relay */
+  .relay{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .node{position:relative;border:1px solid var(--edge-faint);background:rgba(255,122,24,.03);padding:11px 11px 12px;
+    clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);
+    min-height:92px;display:flex;flex-direction:column;gap:5px;transition:.3s}
+  .node .r{font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .node .n{font-family:"Orbitron";font-weight:500;font-size:.82rem}
+  .node .d{font-size:.66rem;color:var(--muted);margin-top:auto;line-height:1.35}
+  .node .s{position:absolute;top:9px;right:9px;width:9px;height:9px;border-radius:50%;background:#3a2c1e;transition:.3s}
+  .node.done{border-color:var(--edge-dim)}
+  .node.done .s{background:var(--edge);box-shadow:0 0 8px var(--edge)}
+  .node.work{border-color:var(--amber);background:rgba(255,176,32,.10);box-shadow:0 0 0 1px var(--amber),0 8px 26px rgba(255,176,32,.25)}
+  .node.work .s{background:var(--amber);animation:pp 1s infinite}
+  @keyframes pp{0%{box-shadow:0 0 0 0 rgba(255,176,32,.5)}70%{box-shadow:0 0 0 9px transparent}100%{box-shadow:0 0 0 0 transparent}}
+  .node.boss{border-color:rgba(255,59,47,.5);background:linear-gradient(160deg,rgba(255,59,47,.12),rgba(255,122,24,.04))}
+  .node .crown{position:absolute;top:-8px;left:8px;font-family:"Orbitron";font-size:.5rem;letter-spacing:.1em;
+    background:linear-gradient(150deg,#FF8C1A,#FF3B2F);color:#1a0d04;padding:2px 7px;font-weight:700}
+  .node.ondemand{border-color:rgba(47,217,208,.4);background:linear-gradient(160deg,rgba(47,217,208,.10),rgba(255,122,24,.02))}
+  .node.ondemand .s{background:var(--cool);box-shadow:0 0 8px var(--cool)}
+  .crown.od{background:linear-gradient(150deg,#2fd9d0,#1f9c96);color:#04201e}
+
+  /* dials column */
+  .dials{display:flex;flex-direction:column;gap:12px;justify-content:center}
+  .dial{display:flex;align-items:center;gap:14px}
+  .dial .mini{position:relative;width:72px;height:72px;flex-shrink:0}
+  .dial .mini svg{transform:rotate(-90deg)}
+  .dial .mini .v{position:absolute;inset:0;display:grid;place-items:center;font-family:"Orbitron";font-weight:700;font-size:1.1rem;color:var(--text)}
+  .dial .meta b{font-family:"Orbitron";font-size:.78rem;letter-spacing:.05em;display:block}
+  .dial .meta small{font-size:.7rem;color:var(--muted)}
+
+  /* monitor tiles */
+  .mon{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+  .tile{border:1px solid var(--edge-faint);background:rgba(255,122,24,.03);padding:13px 14px;
+    clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+  .tile .lbl{margin-bottom:7px}
+  .tile .big{font-family:"Orbitron";font-weight:700;font-size:1.35rem;color:var(--text)}
+  .tile .big.green{color:var(--cool)}
+  .tile .u{font-size:.66rem;color:var(--muted)}
+
+  /* bottom grid */
+  .bottom{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .hud h2{font-family:"Orbitron";font-size:.92rem;letter-spacing:.04em;margin-bottom:5px}
+  .hint{font-size:.78rem;color:var(--muted);margin-bottom:14px;line-height:1.5}
+  label{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px}
+  input,textarea{width:100%;background:#0a0705;border:1px solid var(--edge-faint);color:var(--text);
+    font-family:"Chakra Petch";font-size:.9rem;padding:11px 12px;margin-bottom:13px;resize:vertical;
+    clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
+  input:focus,textarea:focus{border-color:var(--edge);outline:none}
+  input::placeholder,textarea::placeholder{color:#6a5848}
+  .result{background:#0a0705;border:1px dashed var(--edge-dim);padding:13px;font-size:.8rem;color:var(--muted);
+    white-space:pre-wrap;display:none;margin-top:4px}
+  .result.show{display:block}
+  .optnote{font-size:.76rem;color:var(--amber);background:rgba(255,176,32,.08);border:1px solid rgba(255,176,32,.3);
+    padding:10px 12px;margin-bottom:14px;
+    clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
+  .acc{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--edge-faint)}
+  .acc:last-of-type{border-bottom:none}
+  .ico{width:34px;height:34px;display:grid;place-items:center;font-family:"Orbitron";font-weight:700;font-size:.72rem;color:#fff;flex-shrink:0;
+    clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+  .who{flex:1;min-width:0}.who b{font-size:.88rem;display:block}.who small{font-size:.72rem;color:var(--muted)}
+  .chip{cursor:pointer;font-family:"Orbitron";font-size:.6rem;letter-spacing:.06em;font-weight:700;padding:7px 12px;
+    border:1px solid var(--edge-dim);background:rgba(255,122,24,.06);color:var(--text);
+    clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+  .chip.on{border-color:var(--edge);color:var(--edge);background:rgba(255,122,24,.12);cursor:default}
+
+  footer{margin-top:20px;text-align:center;font-size:.72rem;color:var(--muted);letter-spacing:.05em;line-height:1.7}
+
+  @media (max-width:920px){.deck{grid-template-columns:1fr 1fr}.dials{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}.mon{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:680px){.deck{grid-template-columns:1fr}.relay{grid-template-columns:repeat(2,1fr)}.bottom{grid-template-columns:1fr}.mode{width:100%}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="emblem"><span>M</span></div>
+    <div class="title">
+      <h1>MARKETING CEO</h1>
+      <div class="lbl">Command Center</div>
+    </div>
+    <div class="mode">
+      <div class="modepill"><span class="live"></span><b>AUTOPILOT</b></div>
+      <div class="modepill"><span class="lbl">Engine</span><b style="color:var(--cool)">ONLINE</b></div>
+      <button class="runbtn" id="runBtn">▶ RUN PIPELINE</button>
+    </div>
+  </div>
+
+  <div class="deck">
+
+    <!-- big gauge -->
+    <div class="hud">
+      <div class="panel-h"><span class="lbl"><span class="tick"></span> Pipeline</span><span class="lbl orb" id="gpct">100%</span></div>
+      <div class="gaugewrap">
+        <div class="gauge">
+          <svg width="200" height="200" viewBox="0 0 200 200">
+            <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#FFB020"/><stop offset="1" stop-color="#FF3B2F"/></linearGradient></defs>
+            <circle cx="100" cy="100" r="86" fill="none" stroke="#2a1c10" stroke-width="12"/>
+            <circle id="garc" cx="100" cy="100" r="86" fill="none" stroke="url(#g1)" stroke-width="12"
+              stroke-linecap="round" stroke-dasharray="540.4" stroke-dashoffset="0"
+              style="filter:drop-shadow(0 0 6px rgba(255,122,24,.7));transition:stroke-dashoffset .6s"/>
+          </svg>
+          <div class="ctr"><div class="num" id="gnum">100</div><div class="cap">Complete</div></div>
+        </div>
+        <div class="gstate" id="gstate">Last run — success</div>
+      </div>
+    </div>
+
+    <!-- relay / team -->
+    <div class="hud">
+      <div class="panel-h"><span class="lbl"><span class="tick"></span> The Team</span><span class="lbl" id="statusLine">Idle</span></div>
+      <div class="relay" id="relay"></div>
+    </div>
+
+    <!-- dials -->
+    <div class="hud">
+      <div class="panel-h"><span class="lbl"><span class="tick"></span> Today</span></div>
+      <div class="dials" id="dials"></div>
+    </div>
+
+  </div>
+
+  <!-- monitor tiles -->
+  <div class="mon">
+    <div class="tile"><div class="lbl">Cost today</div><div class="big green">$0.00</div><div class="u">100% free tier</div></div>
+    <div class="tile"><div class="lbl">CEO verdict</div><div class="big">APPROVED</div><div class="u">Decision-making…</div></div>
+    <div class="tile"><div class="lbl">Free tier</div><div class="big">OK</div><div class="u">Plenty left</div></div>
+    <div class="tile"><div class="lbl">Published to</div><div class="big">YOUTUBE</div><div class="u">Private</div></div>
+  </div>
+
+  <div class="bottom">
+
+    <div class="hud">
+      <h2>Market a video</h2>
+      <p class="hint">Paste any video link and the team writes ready-to-post marketing — caption, hashtags, and the best free places to share.</p>
+      <label>Video link</label>
+      <input id="vlink" type="url" placeholder="https://youtube.com/shorts/…" />
+      <label>What is it about?</label>
+      <textarea id="vtopic" rows="2" placeholder="e.g. a 30-sec clip about confirmation bias"></textarea>
+      <button class="runbtn" id="marketBtn">GENERATE MARKETING</button>
+      <div class="result" id="marketResult"></div>
+    </div>
+
+    <div class="hud">
+      <h2>Promote a video</h2>
+      <p class="hint">Paste a finished video and the Promoter builds a free plan to get it seen — where to post, cross-posting moves, hashtags, and a do-today checklist.</p>
+      <label>Video link</label>
+      <input id="plink" type="url" placeholder="https://youtube.com/watch?v=…" />
+      <label>What is it about?</label>
+      <textarea id="ptopic" rows="2" placeholder="e.g. a short on confirmation bias"></textarea>
+      <button class="runbtn" id="promoteBtn">GET TRAFFIC PLAN</button>
+      <div class="result" id="promoteResult"></div>
+    </div>
+
+    <div class="hud">
+      <h2>Connect your socials</h2>
+      <p class="hint">Optional. Connect an account and the team posts for you. Skip it and you just get the copy to post yourself — either way works.</p>
+      <div class="optnote">Nothing here is required — connect what you want, when you want.</div>
+      <div class="acc"><div class="ico" style="background:#FF0033">YT</div><div class="who"><b>YouTube</b><small>Posts automatically</small></div><button class="chip on">CONNECTED</button></div>
+      <div class="acc"><div class="ico" style="background:#1877F2">f</div><div class="who"><b>Facebook</b><small>Not connected</small></div><button class="chip" data-name="Facebook">CONNECT</button></div>
+      <div class="acc"><div class="ico" style="background:linear-gradient(45deg,#F58529,#DD2A7B,#8134AF)">IG</div><div class="who"><b>Instagram</b><small>Not connected</small></div><button class="chip" data-name="Instagram">CONNECT</button></div>
+      <div class="acc"><div class="ico" style="background:#000;border:1px solid #333">TT</div><div class="who"><b>TikTok</b><small>Not connected</small></div><button class="chip" data-name="TikTok">CONNECT</button></div>
+    </div>
+
+  </div>
+
+  <footer>FREE · END-TO-END · IDEA → SCRIPT → CEO APPROVAL → VIDEO → PUBLISHED<br>Live status preview — wires to your real runs in the next step.</footer>
+
+</div>
+
+<script>
+  var team=[
+    {n:"Scout",r:"Research",d:"Found 5 trends + best spots"},
+    {n:"CEO",r:"Decides & approves",d:"Approved today's topic",boss:true},
+    {n:"Content Creator",r:"Writes script",d:"Wrote a 38s script"},
+    {n:"Graphic Designer",r:"Makes visuals",d:"Made a thumbnail"},
+    {n:"Video Editor",r:"Builds video",d:"Rendered the video"},
+    {n:"Publisher",r:"Posts it",d:"Uploaded to YouTube"},
+    {n:"Promoter",r:"Spreads it for views",d:"Builds a free traffic plan on demand",ondemand:true}
+  ];
+  var relay=document.getElementById('relay');
+  team.forEach(function(b){
+    var el=document.createElement('div');
+    el.className='node '+(b.ondemand?'ondemand':'done')+(b.boss?' boss':'');
+    var tag=b.boss?'<span class="crown">THE BOSS</span>':(b.ondemand?'<span class="crown od">ON DEMAND</span>':'');
+    el.innerHTML=tag+'<span class="s"></span><div class="r">'+b.r+'</div><div class="n">'+b.n+'</div><div class="d">'+b.d+'</div>';
+    relay.appendChild(el);
+  });
+  var nodes=relay.querySelectorAll('.node');
+
+  // dials
+  var dialData=[{v:5,max:8,l:"Trends",s:"found today"},{v:1,max:3,l:"Videos",s:"made today"},{v:1,max:4,l:"Posts",s:"published"}];
+  var dials=document.getElementById('dials');
+  var C=2*Math.PI*30;
+  dialData.forEach(function(x){
+    var pct=x.v/x.max, off=C*(1-pct);
+    var w=document.createElement('div'); w.className='dial';
+    w.innerHTML='<div class="mini"><svg width="72" height="72" viewBox="0 0 72 72">'+
+      '<circle cx="36" cy="36" r="30" fill="none" stroke="#2a1c10" stroke-width="6"/>'+
+      '<circle cx="36" cy="36" r="30" fill="none" stroke="url(#g1)" stroke-width="6" stroke-linecap="round" '+
+      'stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'" style="filter:drop-shadow(0 0 4px rgba(255,122,24,.6))"/>'+
+      '</svg><div class="v">'+x.v+'</div></div>'+
+      '<div class="meta"><b>'+x.l+'</b><small>'+x.s+'</small></div>';
+    dials.appendChild(w);
+  });
+
+  // gauge control
+  var GC=540.4, garc=document.getElementById('garc'), gnum=document.getElementById('gnum'),
+      gpct=document.getElementById('gpct'), gstate=document.getElementById('gstate'),
+      statusLine=document.getElementById('statusLine'), runBtn=document.getElementById('runBtn');
+  function setGauge(p){ garc.style.strokeDashoffset=(GC*(1-p/100)).toFixed(1); gnum.textContent=Math.round(p); gpct.textContent=Math.round(p)+'%'; }
+  var running=false, reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function run(){
+    if(running) return; running=true; runBtn.style.opacity=.6;
+    var flow=[]; team.forEach(function(b,i){ if(!b.ondemand) flow.push(i); });
+    flow.forEach(function(i){ nodes[i].classList.remove('done','work'); });
+    setGauge(0); gstate.textContent='Running…';
+    var k=0;
+    (function step(){
+      if(k>0){nodes[flow[k-1]].classList.remove('work');nodes[flow[k-1]].classList.add('done');}
+      setGauge(Math.round((k/flow.length)*100));
+      if(k>=flow.length){
+        setGauge(100); gstate.textContent='✓ Published to YouTube'; statusLine.textContent='Done';
+        running=false; runBtn.style.opacity=1; return;
+      }
+      nodes[flow[k]].classList.add('work'); statusLine.textContent=team[flow[k]].n+' working…';
+      k++; setTimeout(step, reduce?0:850);
+    })();
+  }
+  runBtn.addEventListener('click',run);
+
+  var MARKET_API="https://mindstream.app.n8n.cloud/webhook/market-video";
+  document.getElementById('marketBtn').addEventListener('click',function(){
+    var link=document.getElementById('vlink').value.trim();
+    var topic=document.getElementById('vtopic').value.trim();
+    var res=document.getElementById('marketResult');
+    if(!link){res.className='result show';res.textContent='Paste a video link first.';return;}
+    res.className='result show';
+    res.textContent='Generating marketing… the team is on it.';
+    fetch(MARKET_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({videoLink:link,topic:topic})})
+      .then(function(r){return r.json();})
+      .then(function(d){ res.textContent=(d&&d.marketing)?d.marketing:'Reached the bots, but no copy came back — check the workflow is switched ON in n8n.'; })
+      .catch(function(e){ res.textContent='Could not reach your bots. Two things to check:\n1) Your n8n workflow is switched ON (Active).\n2) You opened this dashboard as a saved file in your browser (the in-chat preview blocks outside calls).\n\n['+e.message+']'; });
+  });
+  var PROMOTE_API="https://mindstream.app.n8n.cloud/webhook/promote-video";
+  document.getElementById('promoteBtn').addEventListener('click',function(){
+    var link=document.getElementById('plink').value.trim();
+    var topic=document.getElementById('ptopic').value.trim();
+    var res=document.getElementById('promoteResult');
+    if(!link){res.className='result show';res.textContent='Paste a video link first.';return;}
+    res.className='result show';
+    res.textContent='Building your free traffic plan…';
+    fetch(PROMOTE_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({videoLink:link,topic:topic})})
+      .then(function(r){return r.json();})
+      .then(function(d){ res.textContent=(d&&d.plan)?d.plan:'Reached the Promoter, but no plan came back — check the workflow is ON.'; })
+      .catch(function(e){ res.textContent='Could not reach the Promoter. Check: 1) workflow ON, 2) opened as a saved file.\n\n['+e.message+']'; });
+  });
+  document.querySelectorAll('.chip[data-name]').forEach(function(b){
+    b.addEventListener('click',function(){b.textContent='CONNECTED';b.classList.add('on');b.parentElement.querySelector('small').textContent='Posts automatically';});
+  });
+</script>
+</body>
+</html>
